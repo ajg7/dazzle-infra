@@ -1,0 +1,118 @@
+{
+  "id": null,
+  "uid": "dazzled-incidents",
+  "title": "Dazzled — Incidents",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Incidents over time",
+      "type": "timeseries",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT DATETRUNC(hour, TriggeredAtUtc) AS time, COUNT(*) AS incidents FROM Incidents WHERE $__timeFilter(TriggeredAtUtc) GROUP BY DATETRUNC(hour, TriggeredAtUtc) ORDER BY 1",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Open incident count",
+      "type": "stat",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT COUNT(*) AS open_incidents FROM Incidents WHERE Status = 'Triggered'",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "MTTA (mean time to ack, seconds)",
+      "type": "stat",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT AVG(DATEDIFF(second, TriggeredAtUtc, AckedAtUtc)) AS mtta_seconds FROM Incidents WHERE AckedAtUtc IS NOT NULL",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "MTTR (mean time to resolve, seconds)",
+      "type": "stat",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT AVG(DATEDIFF(second, TriggeredAtUtc, ResolvedAtUtc)) AS mttr_seconds FROM Incidents WHERE ResolvedAtUtc IS NOT NULL",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Notifications by channel",
+      "type": "piechart",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT Channel, COUNT(*) AS notifications FROM Notifications GROUP BY Channel",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Notification failure rate",
+      "type": "stat",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 4 },
+      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT CAST(SUM(CASE WHEN Status = 'Failed' THEN 1 ELSE 0 END) AS FLOAT) / NULLIF(COUNT(*), 0) AS failure_rate FROM Notifications",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "On-call load per user",
+      "type": "bargauge",
+      "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
+          "rawSql": "SELECT u.Name, COUNT(*) AS acked_incidents FROM Incidents i JOIN Users u ON u.Id = i.AckedByUserId GROUP BY u.Name ORDER BY acked_incidents DESC",
+          "format": "table"
+        }
+      ]
+    }
+  ]
+}
