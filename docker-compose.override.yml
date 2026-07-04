@@ -1,0 +1,14 @@
+# Local developer convenience overrides.
+# docker compose automatically merges this file with docker-compose.yml — no extra flags needed.
+# Keep prod-shaped concerns (images, healthchecks, service wiring) in docker-compose.yml.
+#
+# NOTE: don't bind-mount SQL Server's data directory (/var/opt/mssql) to a Windows host
+# path. On Docker Desktop + WSL2, Windows bind mounts don't preserve the Linux
+# permissions the non-root `mssql` user needs, and the container crashes on startup
+# (AppLoader "Failed to load LSA" fatal error). Named volumes (used in docker-compose.yml)
+# avoid this because they live inside the Linux VM — leave them as-is on Windows.
+# If you're on native Linux and want easy-reset bind mounts, add volumes overrides here.
+services:
+  grafana:
+    environment:
+      GF_LOG_LEVEL: debug
