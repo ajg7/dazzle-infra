@@ -18,7 +18,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT DATETRUNC(hour, TriggeredAtUtc) AS time, COUNT(*) AS incidents FROM Incidents WHERE $__timeFilter(TriggeredAtUtc) GROUP BY DATETRUNC(hour, TriggeredAtUtc) ORDER BY 1",
+          "rawSql": "SELECT DATETRUNC(hour, DateTriggered) AS time, COUNT(*) AS incidents FROM Incidents WHERE $__timeFilter(DateTriggered) GROUP BY DATETRUNC(hour, DateTriggered) ORDER BY 1",
           "format": "time_series"
         }
       ]
@@ -33,7 +33,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT COUNT(*) AS open_incidents FROM Incidents WHERE Status = 'Triggered'",
+          "rawSql": "SELECT COUNT(*) AS open_incidents FROM Incidents i JOIN IncidentStatuses s ON s.Id = i.Status WHERE s.Name = 'Triggered'",
           "format": "table"
         }
       ]
@@ -48,7 +48,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT AVG(DATEDIFF(second, TriggeredAtUtc, AckedAtUtc)) AS mtta_seconds FROM Incidents WHERE AckedAtUtc IS NOT NULL",
+          "rawSql": "SELECT AVG(DATEDIFF(second, DateTriggered, AckedAt)) AS mtta_seconds FROM Incidents WHERE AckedAt IS NOT NULL",
           "format": "table"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT AVG(DATEDIFF(second, TriggeredAtUtc, ResolvedAtUtc)) AS mttr_seconds FROM Incidents WHERE ResolvedAtUtc IS NOT NULL",
+          "rawSql": "SELECT AVG(DATEDIFF(second, DateTriggered, ResolvedAt)) AS mttr_seconds FROM Incidents WHERE ResolvedAt IS NOT NULL",
           "format": "table"
         }
       ]
@@ -78,7 +78,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT Channel, COUNT(*) AS notifications FROM Notifications GROUP BY Channel",
+          "rawSql": "SELECT c.Name AS Channel, COUNT(*) AS notifications FROM Notifications n JOIN Channels c ON c.Id = n.Channel GROUP BY c.Name",
           "format": "table"
         }
       ]
@@ -94,7 +94,7 @@
         {
           "refId": "A",
           "datasource": { "type": "mssql", "uid": "dazzled-mssql" },
-          "rawSql": "SELECT CAST(SUM(CASE WHEN Status = 'Failed' THEN 1 ELSE 0 END) AS FLOAT) / NULLIF(COUNT(*), 0) AS failure_rate FROM Notifications",
+          "rawSql": "SELECT CAST(SUM(CASE WHEN s.Name = 'Failed' THEN 1 ELSE 0 END) AS FLOAT) / NULLIF(COUNT(*), 0) AS failure_rate FROM Notifications n JOIN NotificationStatuses s ON s.Id = n.Status",
           "format": "table"
         }
       ]

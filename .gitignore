@@ -1,1 +1,16 @@
+# Local env (keep .env.example committed)
 .env
+.env.local
+.env.*.local
+
+# Editors
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
